@@ -7,12 +7,14 @@ for incremental marginal R².
 
 import warnings
 from dataclasses import dataclass
+from typing import Any
 
 import numpy as np
 import pandas as pd
 import statsmodels.formula.api as smf
 from scipy.stats import chi2
 from statsmodels.regression.mixed_linear_model import MixedLMResultsWrapper
+from statsmodels.stats.multitest import multipletests
 
 TOLERANCE_LRT = 1e-6
 
@@ -446,3 +448,286 @@ def fit_marker_mixed_model(  # noqa: PLR0913
         n_bootstrap=n_bootstrap,
         n_bootstrap_valid=n_bootstrap_valid,
     )
+
+
+def estimate_control_sd(controls: pd.DataFrame) -> float:
+    """Estimate residual SD from Value ~ Age in healthy controls."""
+    if len(controls) < 3 or controls["Age"].nunique() < 2:  # noqa: PLR2004
+        raise ValueError("Insufficient control data for age regression.")
+
+    fit = smf.ols("Value ~ Age", data=controls).fit()
+    sd = float(np.sqrt(fit.mse_resid))
+    if not np.isfinite(sd) or sd <= 0:
+        raise ValueError("Invalid healthy residual SD.")
+    return sd
+
+
+def _fit_group_model(data: pd.DataFrame, formula: str) -> Any:
+    """Fit a random-intercept model by maximum likelihood."""
+    model = smf.mixedlm(formula, data=data, groups=data["SubjectID"])
+    for method in ("lbfgs", "bfgs", "powell"):
+        try:
+            fit = model.fit(reml=False, method=method, disp=False)
+        except np.linalg.LinAlgError:
+            continue
+        if fit.converged and np.isfinite(fit.llf):
+            return fit
+    raise RuntimeError("Mixed model did not converge.")
+
+
+def _scale_group_data(data: pd.DataFrame, control_sd: float) -> pd.DataFrame:
+    """Scale the outcome for numerical stability; centre age."""
+    if set(data["ComparisonGroup"]) != {0, 1}:
+        raise ValueError("Both numeric comparison groups (0 and 1) are required.")
+    if not np.isfinite(control_sd) or control_sd <= 0:
+        raise ValueError("Invalid healthy residual SD.")
+    scaled = data.copy()
+    scaled["Outcome"] = (data["Value"] - data["Value"].mean()) / control_sd
+    scaled["Age"] = data["Age"] - data["Age"].mean()
+    return scaled
+
+
+def fit_group_comparison(data: pd.DataFrame, control_sd: float) -> dict[str, Any]:
+    """Estimate the age-adjusted difference of group 1 minus group 0."""
+    scaled = _scale_group_data(data, control_sd)
+    full = _fit_group_model(scaled, "Outcome ~ ComparisonGroup + Age")
+    null = _fit_group_model(scaled, "Outcome ~ Age")
+
+    lrt = 2 * (full.llf - null.llf)
+    if lrt < -TOLERANCE_LRT:
+        raise RuntimeError("Full model has lower likelihood than reduced model.")
+    lrt = max(0.0, lrt)
+    effect_size = float(full.fe_params["ComparisonGroup"])
+
+    return {
+        "beta_group": effect_size * control_sd,
+        "beta_age": float(full.fe_params["Age"]) * control_sd,
+        "effect_size": effect_size,
+        "lrt_statistic": float(lrt),
+        "lrt_pvalue": float(chi2.sf(lrt, 1)),
+        "converged": True,
+    }
+
+
+def _bootstrap_strata(data: pd.DataFrame, controls: pd.DataFrame) -> list[list[Any]]:
+    """Stratify controls and fixed patient groups; keep changing groups together."""
+    control_ids = controls["SubjectID"].unique().tolist()
+    patients = data.loc[~data["SubjectID"].isin(control_ids)]
+    if patients.empty:
+        return [control_ids]
+
+    groups_per_subject = patients.groupby("SubjectID")["ComparisonGroup"].nunique()
+    if (groups_per_subject > 1).any():
+        return [control_ids, patients["SubjectID"].unique().tolist()]
+
+    reference_ids = patients.loc[patients["ComparisonGroup"] == 0, "SubjectID"]
+    comparison_ids = patients.loc[patients["ComparisonGroup"] == 1, "SubjectID"]
+    return [
+        control_ids,
+        reference_ids.unique().tolist(),
+        comparison_ids.unique().tolist(),
+    ]
+
+
+def _resample_group_data(
+    data: pd.DataFrame,
+    controls: pd.DataFrame,
+    strata: list[list[Any]],
+    rng: np.random.Generator,
+) -> tuple[pd.DataFrame, pd.DataFrame]:
+    """Draw subjects, keeping all sessions and shared controls together."""
+    sampled_data: list[pd.DataFrame] = []
+    sampled_controls: list[pd.DataFrame] = []
+    new_id = 0
+
+    for ids in strata:
+        if not ids:
+            continue
+        for index in rng.integers(len(ids), size=len(ids)):
+            subject_id = ids[int(index)]
+            subject_data = data.loc[data["SubjectID"] == subject_id]
+            subject_controls = controls.loc[controls["SubjectID"] == subject_id]
+            # Repeated draws of a subject must receive distinct random intercepts.
+            if not subject_data.empty:
+                sampled_data.append(subject_data.assign(SubjectID=new_id))
+            if not subject_controls.empty:
+                sampled_controls.append(subject_controls.assign(SubjectID=new_id))
+            new_id += 1
+
+    return (
+        pd.concat(sampled_data, ignore_index=True),
+        pd.concat(sampled_controls, ignore_index=True),
+    )
+
+
+def bootstrap_group_effect_size(
+    data: pd.DataFrame,
+    controls: pd.DataFrame,
+    n_bootstrap: int = 0,
+    ci_level: float = 0.95,
+    random_state: int = 42,
+) -> dict[str, Any]:
+    """Calculate a percentile CI by resampling subjects and refitting the SD."""
+    result: dict[str, Any] = {
+        "effect_size_ci_low": np.nan,
+        "effect_size_ci_high": np.nan,
+        "n_bootstrap_success": 0,
+    }
+    if n_bootstrap < 0 or not 0 < ci_level < 1:
+        raise ValueError("Invalid bootstrap settings.")
+    if n_bootstrap == 0:
+        return result
+
+    rng = np.random.default_rng(random_state)
+    strata = _bootstrap_strata(data, controls)
+    estimates: list[float] = []
+
+    for _ in range(n_bootstrap):
+        try:
+            boot_data, boot_controls = _resample_group_data(data, controls, strata, rng)
+            sd = estimate_control_sd(boot_controls)
+            scaled = _scale_group_data(boot_data, sd)
+            # Only the full model is needed for the effect size CI.
+            with warnings.catch_warnings():
+                warnings.simplefilter("ignore")
+                fit = _fit_group_model(scaled, "Outcome ~ ComparisonGroup + Age")
+            effect = float(fit.fe_params["ComparisonGroup"])
+            if np.isfinite(effect):
+                estimates.append(effect)
+        except (ValueError, RuntimeError, np.linalg.LinAlgError):
+            continue
+
+    result["n_bootstrap_success"] = len(estimates)
+    if len(estimates) < max(2, 0.8 * n_bootstrap):
+        warnings.warn("Too few successful bootstrap fits; CI omitted.", stacklevel=2)
+        return result
+    if len(estimates) < n_bootstrap:
+        warnings.warn("Some bootstrap fits failed.", stacklevel=2)
+
+    alpha = (1 - ci_level) / 2
+    low, high = np.quantile(estimates, [alpha, 1 - alpha])
+    result["effect_size_ci_low"] = float(low)
+    result["effect_size_ci_high"] = float(high)
+    return result
+
+
+def _describe_group(group: pd.DataFrame, name: str) -> dict[str, Any]:
+    """Session-level marker and age statistics, plus subject counts."""
+    return {
+        f"n_subjects_{name}": group["SubjectID"].nunique(),
+        f"n_sessions_{name}": len(group),
+        f"mean_{name}": group["Value"].mean(),
+        f"sd_{name}": group["Value"].std(),
+        f"age_mean_{name}": group["Age"].mean(),
+        f"age_sd_{name}": group["Age"].std(),
+        f"age_median_{name}": group["Age"].median(),
+        f"age_min_{name}": group["Age"].min(),
+        f"age_max_{name}": group["Age"].max(),
+    }
+
+
+def _analyse_tract_marker(
+    sample: pd.DataFrame,
+    healthy: pd.DataFrame,
+    n_bootstrap: int,
+    ci_level: float,
+    random_state: int,
+) -> dict[str, Any]:
+    """Collect descriptive statistics and model results for one tract and marker."""
+    reference = sample.loc[sample["ComparisonGroup"] == 0]
+    comparison = sample.loc[sample["ComparisonGroup"] == 1]
+    result: dict[str, Any] = {
+        "n_subjects_overlap": len(
+            set(reference["SubjectID"]) & set(comparison["SubjectID"])
+        ),
+        "n_controls_sd": len(healthy),
+        "sd_controls_residual": np.nan,
+        "beta_group": np.nan,
+        "beta_age": np.nan,
+        "effect_size": np.nan,
+        "effect_size_ci_low": np.nan,
+        "effect_size_ci_high": np.nan,
+        "n_bootstrap_success": 0,
+        "lrt_statistic": np.nan,
+        "lrt_pvalue": np.nan,
+        "converged": False,
+        "error": "",
+    }
+    result.update(_describe_group(reference, "reference"))
+    result.update(_describe_group(comparison, "comparison"))
+
+    try:
+        sd = estimate_control_sd(healthy)
+        result["sd_controls_residual"] = sd
+        result.update(fit_group_comparison(sample, sd))
+        result.update(
+            bootstrap_group_effect_size(
+                sample, healthy, n_bootstrap, ci_level, random_state
+            )
+        )
+    except (ValueError, RuntimeError, np.linalg.LinAlgError) as exc:
+        result["error"] = str(exc)
+    return result
+
+
+def _correct_group_pvalues(results: pd.DataFrame, markers: list[str]) -> None:
+    """Apply Holm across tracts within each marker, retaining the family size."""
+    results["lrt_pvalue_corrected"] = np.nan
+    for marker in markers:
+        mask = results["Marker"] == marker
+        pvalues = results.loc[mask, "lrt_pvalue"].to_numpy(dtype=float)
+        missing = np.isnan(pvalues)
+        adjusted = multipletests(np.where(missing, 1.0, pvalues), method="holm")[1]
+        adjusted[missing] = np.nan  # pyright: ignore[reportOptionalSubscript]
+        results.loc[mask, "lrt_pvalue_corrected"] = adjusted
+
+
+def run_group_comparison(  # noqa: PLR0913, PLR0917
+    data: pd.DataFrame,
+    controls: pd.DataFrame,
+    tracts: list[str],
+    markers: list[str],
+    n_bootstrap: int = 0,
+    ci_level: float = 0.95,
+    random_state: int = 42,
+) -> pd.DataFrame:
+    """Compare groups across tracts and markers.
+
+    Both tables contain SubjectID, Age, Tract and marker columns. The comparison
+    table also contains numeric ComparisonGroup (0=reference, 1=comparison).
+    Each row represents one session in one tract. Use the same full control
+    cohort in every analysis and globally unique subject IDs.
+    """
+    if not tracts or not markers:
+        raise ValueError("Tracts and markers must not be empty.")
+    if n_bootstrap < 0 or not 0 < ci_level < 1:
+        raise ValueError("Invalid bootstrap settings.")
+    if set(data["ComparisonGroup"]) != {0, 1}:
+        raise ValueError("Both comparison groups are required.")
+
+    rows: list[dict[str, Any]] = []
+    for tract in tracts:
+        tract_data = data.loc[data["Tract"] == tract]
+        tract_controls = controls.loc[controls["Tract"] == tract]
+
+        for marker in markers:
+            sample = tract_data[["SubjectID", "Age", "ComparisonGroup", marker]].copy()
+            healthy = tract_controls[["SubjectID", "Age", marker]].copy()
+            sample = sample.rename(columns={marker: "Value"}).dropna()
+            healthy = healthy.rename(columns={marker: "Value"}).dropna()
+
+            row = _analyse_tract_marker(
+                sample, healthy, n_bootstrap, ci_level, random_state
+            )
+            row["Tract"] = tract
+            row["Marker"] = marker
+            if row["error"]:
+                warnings.warn(f"{tract}, {marker}: {row['error']}", stacklevel=2)
+            rows.append(row)
+
+    results = pd.DataFrame(rows)
+    _correct_group_pvalues(results, markers)
+    columns = ["Tract", "Marker"] + [
+        c for c in results.columns if c not in ("Tract", "Marker")
+    ]
+    return results[columns]
