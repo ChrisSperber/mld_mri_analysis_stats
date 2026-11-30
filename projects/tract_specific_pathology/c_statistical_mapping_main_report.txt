@@ -37,7 +37,7 @@ Random seed: 9001
 Resampling unit: subject
 CI method: percentile bootstrap
 Confidence level: 0.95
-Minimum valid bootstrap iterations: 421
+Minimum valid bootstrap iterations: 431
 Median valid bootstrap iterations: 500.0
 Maximum valid bootstrap iterations: 500
 
@@ -53,15 +53,15 @@ SUMMARY OF STATISTICAL RESULTS
 ------------------------------
               Median delta R2  Maximum delta R2  Significant uncorrected  Significant corrected
 Marker
-FA                     0.2245            0.4520                       17                     12
+FA                     0.2246            0.4515                       17                     12
 MD                     0.0311            0.1563                        5                      1
 AK                     0.0176            0.0776                        2                      0
-MK                     0.0219            0.1407                        4                      1
+MK                     0.0219            0.1406                        4                      1
 RK                     0.0362            0.2394                        7                      4
-NDI                    0.0108            0.0864                        2                      0
-ODI                    0.3640            0.5542                       17                     17
-FWF                    0.0171            0.1939                        4                      1
+NDI                    0.0109            0.0863                        2                      0
+ODI                    0.3641            0.5542                       17                     17
+FWF                    0.0171            0.1942                        4                      1
 FOD_integral           0.1438            0.2347                       13                     10
-FD                     0.2003            0.4454                       17                     17
-FC                     0.1184            0.1740                       17                     17
-FDC                    0.1958            0.3535                       17                     17
+FD                     0.2004            0.4451                       17                     17
+FC                     0.1184            0.1739                       17                     17
+FDC                    0.1958            0.3533                       17                     17
