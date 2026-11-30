@@ -127,6 +127,47 @@ class FibreTractMasks:
     SLF3_R: str = "SLFIII_right"
 
 
+TRACTS = [
+    FibreTractMasks.CC1,
+    FibreTractMasks.CC2,
+    FibreTractMasks.CC3,
+    FibreTractMasks.CC4,
+    FibreTractMasks.CC5,
+    FibreTractMasks.CST_L,
+    FibreTractMasks.CST_R,
+    FibreTractMasks.IFOF_L,
+    FibreTractMasks.IFOF_R,
+    FibreTractMasks.ILF_L,
+    FibreTractMasks.ILF_R,
+    FibreTractMasks.SLF1_L,
+    FibreTractMasks.SLF1_R,
+    FibreTractMasks.SLF2_L,
+    FibreTractMasks.SLF2_R,
+    FibreTractMasks.SLF3_L,
+    FibreTractMasks.SLF3_R,
+]
+
+TRACT_LABELS = {
+    FibreTractMasks.CC1: "CCI",
+    FibreTractMasks.CC2: "CCII",
+    FibreTractMasks.CC3: "CCIII",
+    FibreTractMasks.CC4: "CCIV",
+    FibreTractMasks.CC5: "CCV",
+    FibreTractMasks.CST_L: "CST L",
+    FibreTractMasks.CST_R: "CST R",
+    FibreTractMasks.IFOF_L: "IFOF L",
+    FibreTractMasks.IFOF_R: "IFOF R",
+    FibreTractMasks.ILF_L: "ILF L",
+    FibreTractMasks.ILF_R: "ILF R",
+    FibreTractMasks.SLF1_L: "SLF I L",
+    FibreTractMasks.SLF1_R: "SLF I R",
+    FibreTractMasks.SLF2_L: "SLF II L",
+    FibreTractMasks.SLF2_R: "SLF II R",
+    FibreTractMasks.SLF3_L: "SLF III L",
+    FibreTractMasks.SLF3_R: "SLF III R",
+}
+
+
 @dataclass(frozen=True)
 class PathCols:
     """Master table column names for imaging file paths."""

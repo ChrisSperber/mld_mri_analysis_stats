@@ -38,7 +38,7 @@ import numpy as np
 import pandas as pd
 
 from mld_mri_stats.config import NOT_AVAILABLE
-from mld_mri_stats.utils import FibreTractMasks
+from mld_mri_stats.utils import TRACT_LABELS, TRACTS
 
 # =============================================================================
 # Configuration
@@ -50,27 +50,6 @@ RESULTS_PATH = SCRIPT_PATH.with_name("c_statistical_mapping_main.csv")
 HEATMAP_PNG_PATH = SCRIPT_PATH.with_name(f"{SCRIPT_PATH.stem}_heatmap.png")
 TABLE_CSV_PATH = SCRIPT_PATH.with_name(f"{SCRIPT_PATH.stem}_table.csv")
 TABLE_MD_PATH = SCRIPT_PATH.with_name(f"{SCRIPT_PATH.stem}_table.md")
-
-# Tract order (heatmap columns, table rows)
-TRACTS = [
-    FibreTractMasks.CC1,
-    FibreTractMasks.CC2,
-    FibreTractMasks.CC3,
-    FibreTractMasks.CC4,
-    FibreTractMasks.CC5,
-    FibreTractMasks.CST_L,
-    FibreTractMasks.CST_R,
-    FibreTractMasks.IFOF_L,
-    FibreTractMasks.IFOF_R,
-    FibreTractMasks.ILF_L,
-    FibreTractMasks.ILF_R,
-    FibreTractMasks.SLF1_L,
-    FibreTractMasks.SLF1_R,
-    FibreTractMasks.SLF2_L,
-    FibreTractMasks.SLF2_R,
-    FibreTractMasks.SLF3_L,
-    FibreTractMasks.SLF3_R,
-]
 
 # Marker order (heatmap rows, table columns)
 MARKERS = [
@@ -88,26 +67,6 @@ MARKERS = [
     "FDC",
 ]
 
-# Display labels
-TRACT_LABELS = {
-    FibreTractMasks.CC1: "CCI",
-    FibreTractMasks.CC2: "CCII",
-    FibreTractMasks.CC3: "CCIII",
-    FibreTractMasks.CC4: "CCIV",
-    FibreTractMasks.CC5: "CCV",
-    FibreTractMasks.CST_L: "CST L",
-    FibreTractMasks.CST_R: "CST R",
-    FibreTractMasks.IFOF_L: "IFOF L",
-    FibreTractMasks.IFOF_R: "IFOF R",
-    FibreTractMasks.ILF_L: "ILF L",
-    FibreTractMasks.ILF_R: "ILF R",
-    FibreTractMasks.SLF1_L: "SLF I L",
-    FibreTractMasks.SLF1_R: "SLF I R",
-    FibreTractMasks.SLF2_L: "SLF II L",
-    FibreTractMasks.SLF2_R: "SLF II R",
-    FibreTractMasks.SLF3_L: "SLF III L",
-    FibreTractMasks.SLF3_R: "SLF III R",
-}
 
 MARKER_LABELS = {
     "FA": "FA",

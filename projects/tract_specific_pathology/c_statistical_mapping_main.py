@@ -72,7 +72,7 @@ from tqdm import tqdm
 
 from mld_mri_stats.config import NOT_AVAILABLE, RNG_SEED
 from mld_mri_stats.mixed_models import fit_marker_mixed_model
-from mld_mri_stats.utils import Cols, FibreTractMasks
+from mld_mri_stats.utils import TRACTS, Cols
 
 # =============================================================================
 # Configuration
@@ -108,26 +108,6 @@ MARKERS = [
     "FDC",
 ]
 
-# Fibre tracts
-TRACTS = [
-    FibreTractMasks.CC1,
-    FibreTractMasks.CC2,
-    FibreTractMasks.CC3,
-    FibreTractMasks.CC4,
-    FibreTractMasks.CC5,
-    FibreTractMasks.CST_L,
-    FibreTractMasks.CST_R,
-    FibreTractMasks.IFOF_L,
-    FibreTractMasks.IFOF_R,
-    FibreTractMasks.ILF_L,
-    FibreTractMasks.ILF_R,
-    FibreTractMasks.SLF1_L,
-    FibreTractMasks.SLF1_R,
-    FibreTractMasks.SLF2_L,
-    FibreTractMasks.SLF2_R,
-    FibreTractMasks.SLF3_L,
-    FibreTractMasks.SLF3_R,
-]
 
 # Bootstrap configuration
 N_BOOTSTRAP = 500  # Set to 0 to disable bootstrapping

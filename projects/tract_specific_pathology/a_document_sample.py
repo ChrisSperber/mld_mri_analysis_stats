@@ -9,6 +9,10 @@ Outputs:
 - CSV snapshot of selected sessions and clinical characteristics.
 - CSV reference table containing all master table columns for selected sessions.
 - Markdown document containing descriptive cohort statistics.
+
+Requirements:
+- main data preparation and validation pipelines in scripts/data_documentation_and_validation ran
+
 """
 
 # %%
