@@ -22,3 +22,8 @@ FIXEL_METRICS_CSV = DATA_DERIVATIVES_DIR / "fixel_analysis" / "tract_metrics.csv
 UNKNOWN = "Unknown"
 NOT_APPLICABLE = "Not_applicable"
 NOT_AVAILABLE = "Not_available"
+
+# ODI values were found to be massively inflated in a few outlier cases. A winsorising limit can be
+# set here to remove/reduce outliers. Visual inspection of all median ODI distribution across tracts
+# suggested 0.4 or 0.45 to largely remove outliers
+ODI_UPPER_LIMIT = 0.4

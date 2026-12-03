@@ -4,11 +4,14 @@ Median values of DTI, DKI, NODDI and FOD-derived scalar maps are extracted
 within subject-space fibre tract masks. Previously extracted fixel-wise
 median FD, FC and FDC values are added from the fixel metrics table.
 
+An additional winsorized ODI measure is derived by capping tract-wise
+median ODI values at ODI_UPPER_LIMIT. Original ODI values are retained.
+
 The sample reference table determines the included subjects and sessions.
 
 Outputs:
 - CSV table with one row per subject, session and tract.
-- TXT report summarising feature extraction completeness.
+- TXT report summarising feature extraction completeness and ODI winsorization.
 """
 
 # %%
@@ -23,6 +26,7 @@ from mld_mri_stats.config import (
     DATA_MASTER_DIR,
     FIXEL_METRICS_CSV,
     NOT_AVAILABLE,
+    ODI_UPPER_LIMIT,
 )
 from mld_mri_stats.feature_extraction import extract_roi_quantile
 from mld_mri_stats.utils import (
@@ -89,7 +93,6 @@ df = pd.read_csv(
         Cols.SESSION_ID: str,
     },
 )
-
 
 # Check availability of all required images and tract masks
 required_paths = list(MRI_METRICS.values()) + list(TRACTS.values())
@@ -176,6 +179,16 @@ for _, session in tqdm(
 
 features = pd.DataFrame(results)
 
+# %%
+# Derive winsorized tract-wise ODI values
+
+features["ODI_winsorized"] = features["ODI"].clip(upper=ODI_UPPER_LIMIT)
+
+winsorized = features["ODI"] > ODI_UPPER_LIMIT
+
+winsorized_by_tract = (
+    features.loc[winsorized].groupby("Tract").size().reindex(list(TRACTS), fill_value=0)
+)
 
 # %%
 # Load and integrate previously extracted fixel metrics
@@ -214,7 +227,6 @@ if missing_fixels.any():
 
     raise ValueError(f"Missing fixel metrics:\n{missing.to_string(index=False)}")
 
-
 # %%
 # Save extracted features
 
@@ -225,11 +237,10 @@ features.to_csv(
     na_rep=NOT_AVAILABLE,
 )
 
-
 # %%
 # Generate extraction report
 
-metric_columns = list(MRI_METRICS) + fixel_columns
+metric_columns = list(MRI_METRICS) + ["ODI_winsorized"] + fixel_columns
 
 summary = pd.DataFrame(
     {
@@ -267,9 +278,22 @@ with REPORT_PATH.open("w", encoding="utf-8") as file:
     file.write("MISSING VALUES BY TRACT\n")
     file.write("-----------------------\n")
     file.write(missing_by_tract.to_string())
+    file.write("\n\n")
+
+    file.write("ODI WINSORIZATION\n")
+    file.write("-----------------\n")
+    file.write("Winsorization applied to tract-wise median ODI values.\n")
+    file.write("Original ODI values retained in the ODI column.\n")
+    file.write(f"Upper limit: {ODI_UPPER_LIMIT}\n")
+    file.write(f"N modified observations: {winsorized.sum()}\n")
+    file.write(f"Percentage modified: {100 * winsorized.mean():.2f}%\n\n")
+
+    file.write("Modified observations by tract:\n")
+    file.write(winsorized_by_tract.to_string())
     file.write("\n")
 
 print(f"Tract measures saved to: {OUTPUT_PATH}")
 print(f"Extraction report saved to: {REPORT_PATH}")
+print(f"ODI observations winsorized: {winsorized.sum()}")
 
 # %%
