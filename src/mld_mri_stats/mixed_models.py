@@ -68,7 +68,11 @@ def fit_mixed_model(
         missing="raise",
     )
 
-    result = model.fit(reml=False)
+    result = model.fit(
+        reml=False,
+        method=["bfgs", "lbfgs", "cg", "powell"],
+        maxiter=1000,
+    )
 
     if not result.converged:
         raise RuntimeError(f"Mixed model did not converge: {formula}")

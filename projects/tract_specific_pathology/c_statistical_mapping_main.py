@@ -28,6 +28,9 @@ Baseline covariates can be modified in the configuration section.
 Models are fitted using maximum likelihood rather than restricted
 maximum likelihood.
 
+NODDI-ODI values are not considered in their full original scaling, but winsorised to remvove
+extreme outliers. All observations are retained.
+
 Effect size
 -----------
 The primary effect size is incremental marginal R² (delta R²), calculated
@@ -100,7 +103,7 @@ MARKERS = [
     "MK",
     "RK",
     "NDI",
-    "ODI",
+    "ODI_winsorized",
     "FWF",
     "FOD_integral",
     "FD",
@@ -110,7 +113,7 @@ MARKERS = [
 
 
 # Bootstrap configuration
-N_BOOTSTRAP = 500  # Set to 0 to disable bootstrapping
+N_BOOTSTRAP = 1000  # Set to 0 to disable bootstrapping
 CI_LEVEL = 0.95
 RANDOM_STATE = RNG_SEED
 
