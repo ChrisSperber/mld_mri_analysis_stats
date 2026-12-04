@@ -1,0 +1,90 @@
+TRACT-WISE STATISTICAL MAPPING: MLD SUBTYPES
+==========================================
+
+DATA SOURCES
+------------
+Sample reference: a_document_sample_reference.csv
+Imaging features: b_extract_tract_measures.csv
+
+SAMPLE
+------
+Age at MRI in years; descriptive statistics across sessions.
+Controls are used for effect size standardisation only.
+
+Group: control
+N subjects: 19
+N sessions: 19
+Age mean (SD): 17.37 (7.83)
+Age median: 15.47
+Age range: 9.63–40.15
+
+Group: juvenile
+N subjects: 20
+N sessions: 43
+Age mean (SD): 12.18 (8.26)
+Age median: 13.88
+Age range: 0.82–37.13
+
+Group: late_infantile
+N subjects: 8
+N sessions: 9
+Age mean (SD): 2.45 (1.06)
+Age median: 2.12
+Age range: 1.24–4.50
+
+N tracts: 17
+N MRI markers: 12
+N model comparisons: 204
+
+MODEL SPECIFICATION
+-------------------
+Null model: Marker ~ AgeMRI + (1 | SubjectID)
+Full model: Marker ~ AgeMRI + ComparisonGroup + (1 | SubjectID)
+Reference group (0): juvenile
+Comparison group (1): late_infantile
+Estimation: maximum likelihood
+Effect size: group coefficient / age-adjusted healthy residual SD
+Statistical inference: likelihood-ratio test
+
+MULTIPLE-COMPARISON CORRECTION
+------------------------------
+Correction method: holm
+Correction family: tracts within each MRI marker
+Tests per family: 17
+Alpha: 0.05
+
+BOOTSTRAPPING
+-------------
+Iterations per model comparison: 1000
+Random seed: 9001
+Resampling unit: subject
+CI method: percentile bootstrap
+Confidence level: 0.95
+Minimum successful bootstrap iterations: 968
+Median successful bootstrap iterations: 1000.0
+Maximum successful bootstrap iterations: 1000
+
+INCLUDED TRACTS
+---------------
+CCI, CCII, CCIII, CCIV, CCV, CST_left, CST_right, IFOF_left, IFOF_right, ILF_left, ILF_right, SLFI_left, SLFI_right, SLFII_left, SLFII_right, SLFIII_left, SLFIII_right
+
+INCLUDED MRI MARKERS
+--------------------
+FA, MD, AK, MK, RK, NDI, ODI_winsorized, FWF, FOD_integral, FD, FC, FDC
+
+SUMMARY OF STATISTICAL RESULTS
+------------------------------
+                Median effect size  Maximum absolute effect size  Significant uncorrected  Significant corrected
+Marker
+FA                         -0.6461                        2.0477                        0                      0
+MD                         -2.4743                        5.4683                        1                      0
+AK                          1.2550                        1.9216                        0                      0
+MK                          0.2248                        0.6466                        0                      0
+RK                         -0.0214                        0.2690                        0                      0
+NDI                         0.5692                        1.3832                        0                      0
+ODI_winsorized              2.3121                        5.5671                        2                      0
+FWF                        -0.8680                        2.5330                        0                      0
+FOD_integral                0.2693                        3.5615                        0                      0
+FD                         -0.7210                        2.4166                        0                      0
+FC                         -1.6446                        2.1245                       16                      2
+FDC                        -1.1726                        2.0981                        0                      0
