@@ -1,0 +1,89 @@
+TRACT-WISE STATISTICAL MAPPING: MILD MLD VS CONTROLS
+=====================================================
+
+DATA SOURCES
+------------
+Sample reference: a_document_sample_reference.csv
+Imaging features: b_extract_tract_measures.csv
+
+SAMPLE
+------
+Age at MRI in years; descriptive statistics across sessions.
+Controls enter the mixed models and provide reference variability.
+
+GMFC cutoff: 1
+MLD MRI score cutoff: None
+Mild: all active cutoffs fulfilled (inclusive).
+Only mild patient sessions and controls are included.
+
+Group: control
+N subjects: 19
+N sessions: 19
+Age mean (SD): 17.37 (7.83)
+Age median: 15.47
+Age range: 9.63–40.15
+
+Group: mild
+N subjects: 21
+N sessions: 39
+Age mean (SD): 9.96 (8.79)
+Age median: 5.93
+Age range: 0.82–37.13
+
+N tracts: 17
+N MRI markers: 12
+N model comparisons: 204
+
+MODEL SPECIFICATION
+-------------------
+Null model: Marker ~ AgeMRI + (1 | SubjectID)
+Full model: Marker ~ AgeMRI + ComparisonGroup + (1 | SubjectID)
+Reference group (0): control
+Comparison group (1): mild
+Estimation: maximum likelihood
+Effect size: group coefficient / age-adjusted healthy residual SD
+Statistical inference: likelihood-ratio test
+
+MULTIPLE-COMPARISON CORRECTION
+------------------------------
+Correction method: holm
+Correction family: tracts within each MRI marker
+Tests per family: 17
+Alpha: 0.05
+
+BOOTSTRAPPING
+-------------
+Iterations per model comparison: 1000
+Random seed: 9001
+Resampling unit: subject
+Control resamples should be shared between model and standardisation.
+CI method: percentile bootstrap
+Confidence level: 0.95
+Minimum successful bootstrap iterations: 965
+Median successful bootstrap iterations: 1000.0
+Maximum successful bootstrap iterations: 1000
+
+INCLUDED TRACTS
+---------------
+CCI, CCII, CCIII, CCIV, CCV, CST_left, CST_right, IFOF_left, IFOF_right, ILF_left, ILF_right, SLFI_left, SLFI_right, SLFII_left, SLFII_right, SLFIII_left, SLFIII_right
+
+INCLUDED MRI MARKERS
+--------------------
+FA, MD, AK, MK, RK, NDI, ODI_winsorized, FWF, FOD_integral, FD, FC, FDC
+
+SUMMARY OF STATISTICAL RESULTS
+------------------------------
+                Median effect size  Maximum absolute effect size  Significant uncorrected  Significant corrected
+Marker
+FA                         -5.8928                        7.5384                       17                     17
+MD                          8.3008                       15.9035                       17                     17
+AK                         -2.6241                        4.7764                       17                     17
+MK                         -2.2624                        4.3375                       17                     17
+RK                         -1.3772                        2.2557                       15                     15
+NDI                        -4.0633                        8.1445                       17                     17
+ODI_winsorized              3.1918                        7.9031                       14                     13
+FWF                         0.9594                        5.4692                        6                      2
+FOD_integral               -6.3901                        9.6690                       17                     17
+FD                         -6.8678                       10.4947                       17                     17
+FC                         -2.2732                        3.4526                       17                     17
+FDC                        -4.9859                        5.6525                       17                     17
