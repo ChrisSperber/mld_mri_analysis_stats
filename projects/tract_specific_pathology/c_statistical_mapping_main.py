@@ -9,6 +9,22 @@ Sample
 Only patient sessions from the project-specific sample reference table are
 included. Controls are not considered in this analysis.
 
+Age-restricted sensitivity analysis
+-----------------------------------
+MIN_AGE_THRESHOLD controls the sample restriction. Set it to None to run the
+original analysis without age restriction, or to 2.0 to include only sessions
+acquired at an age strictly greater than 2 years. The restriction is applied at
+session level after calculating age at MRI and before merging imaging features.
+Patients with repeated MRI sessions contribute only their eligible sessions.
+The input tables, MRI markers (including previously winsorised ODI values),
+statistical models, bootstrap settings and multiple-comparison correction are
+unchanged.
+
+For an age-restricted analysis, all outputs are saved in a separate subfolder
+(e.g. subanalysis_sensitivity_age_gt2 for a threshold of 2.0), retaining the
+original output filenames. The report documents the sensitivity analysis and
+its age restriction. Existing main-analysis results are not overwritten.
+
 Tract-wise MRI measures are obtained from b_extract_tract_measures.csv.
 Clinical and demographic variables are obtained from
 a_document_sample_reference.csv.
@@ -81,13 +97,21 @@ from mld_mri_stats.utils import TRACTS, Cols
 # Configuration
 # =============================================================================
 
+MIN_AGE_THRESHOLD = 2.0  # None: main analysis; 2.0: age at MRI > 2 years
+
 SCRIPT_PATH = Path(__file__)
 
 REFERENCE_PATH = SCRIPT_PATH.with_name("a_document_sample_reference.csv")
 FEATURES_PATH = SCRIPT_PATH.with_name("b_extract_tract_measures.csv")
 
-OUTPUT_PATH = SCRIPT_PATH.with_suffix(".csv")
-REPORT_PATH = SCRIPT_PATH.with_name(f"{SCRIPT_PATH.stem}_report.txt")
+OUTPUT_DIR = SCRIPT_PATH.parent
+
+if MIN_AGE_THRESHOLD is not None:
+    OUTPUT_DIR = OUTPUT_DIR / f"subanalysis_sensitivity_age_gt{MIN_AGE_THRESHOLD:g}"
+    OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
+
+OUTPUT_PATH = OUTPUT_DIR / f"{SCRIPT_PATH.stem}.csv"
+REPORT_PATH = OUTPUT_DIR / f"{SCRIPT_PATH.stem}_report.txt"
 
 # Sample and model specification
 GROUP = "patient"
@@ -162,6 +186,10 @@ for column in [Cols.DOB, Cols.DATE_MRI]:
     )
 
 reference["AgeMRI"] = (reference[Cols.DATE_MRI] - reference[Cols.DOB]).dt.days / 365.25
+
+# Apply optional age restriction at session level
+if MIN_AGE_THRESHOLD is not None:
+    reference = reference[reference["AgeMRI"] > MIN_AGE_THRESHOLD].copy()
 
 # Select relevant clinical variables
 clinical_columns = SESSION_KEYS + [TARGET] + COVARIATES
@@ -354,6 +382,15 @@ with REPORT_PATH.open("w", encoding="utf-8") as file:
     file.write("SAMPLE\n")
     file.write("------\n")
     file.write(f"Group: {GROUP}\n")
+
+    if MIN_AGE_THRESHOLD is not None:
+        file.write(
+            "Analysis: age-restricted sensitivity analysis of the main statistical mapping\n"
+        )
+        file.write(f"Sample restriction: age at MRI > {MIN_AGE_THRESHOLD:g} years\n")
+        file.write(
+            "Restriction applied at session level; all other analysis settings unchanged.\n"
+        )
     file.write(f"N subjects: {n_subjects}\n")
     file.write(f"N sessions: {n_sessions}\n")
     file.write(f"N tracts: {len(TRACTS)}\n")
