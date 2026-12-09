@@ -13,8 +13,9 @@ The repository code requires the data master directory "mld_data_master_2026". T
 | `data/`                                   |                                                                 |
 | └──`reference/`                           | Locally stored main files. Partially confidential               |
 | └──`snapshot/`                            | Non-confidential documentation of included datasets             |
-| `reports/`                                | Environment logs (e.g., Freesurfer, TractSeg, ANTs); various    |
-|                                           |   visual imaging pipeline QC reports, etc.                      |
+| `projects/`                               | Statistical analysis code and documentation for individual sub- |
+|                                           |   projects                                                      |
+| └──`tract_specific_pathology/`            | Project on tract-wise diffusion abnormalities                   |
 | `scripts/`                                | Main processing and analysis scripts (Python + Bash)            |
 | └──`anatomical_segmentation/`             | T1 segmentation via synthseg and analysis; also generates T1    |
 |                                           |   brain masks and derives the T1-to-FA rigid registration       |
