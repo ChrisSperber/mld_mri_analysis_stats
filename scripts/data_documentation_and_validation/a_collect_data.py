@@ -90,7 +90,11 @@ FILE_TAGS = {
 
 # %%
 # read source data table and remove excluded subjects
-main_data_df = pd.read_excel(SOURCE_MASTER_XLS)
+main_data_df = pd.read_excel(
+    SOURCE_MASTER_XLS,
+    keep_default_na=False,
+    na_values=[NOT_AVAILABLE, ""],
+)
 
 main_data_df = main_data_df[main_data_df[Cols.EXCLUDED] == 0]
 main_data_df = main_data_df.drop(

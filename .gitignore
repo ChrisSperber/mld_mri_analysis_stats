@@ -6,6 +6,7 @@ a_document_sample_reference.csv
 b_extract_tract_measures.csv
 a_statistical_mapping_sample.csv
 a_statistical_mapping_age_gt2_sample.csv
+a_collect_descriptives_excluded.csv
 
 # Custom settings
 .vscode/*
