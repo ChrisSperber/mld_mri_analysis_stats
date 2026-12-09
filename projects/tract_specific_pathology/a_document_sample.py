@@ -32,7 +32,12 @@ MD_PATH = SCRIPT_PATH.with_suffix(".md")
 
 # %%
 # Load data
-df = pd.read_csv(MASTER_DATA_CSV, na_values=[NOT_AVAILABLE], sep=";")
+df = pd.read_csv(
+    MASTER_DATA_CSV,
+    sep=";",
+    keep_default_na=False,
+    na_values=[NOT_AVAILABLE, ""],
+)
 
 # Select relevant sessions
 is_patient_fod = (df[Cols.GROUP] == "patient") & df[PathCols.TRACT_CC1].notna()
