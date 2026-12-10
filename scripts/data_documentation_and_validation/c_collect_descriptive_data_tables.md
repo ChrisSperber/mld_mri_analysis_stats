@@ -9,7 +9,7 @@
 | MLD MRI score        | 19.0 [4.5–24.0]; (0.0–30.0)                           | 16.0 [1.5–23.2]; (0.0–29.0)                          | –                            |
 | GMFC                 | 1.0 [0.0–3.0]; (0.0–6.0)                              | 1.0 [0.0–1.2]; (0.0–6.0)                             | 0.0 [0.0–0.0]; (0.0–0.0)     |
 | MLD form             | juvenile: 23, late_infantile: 13                      | juvenile: 20, late_infantile: 8                      | Not_applicable: 19           |
-| Sex                  | Male: 13, Unknown: 12, Female: 11                     | Unknown: 12, Female: 9, Male: 7                      | Female: 10, Male: 9          |
+| Sex                  | Male: 21, Female: 15                                  | Male: 15, Female: 13                                 | Female: 10, Male: 9          |
 | Therapy type         | stem_cell_transplant: 11, gene_therapy: 9, Unknown: 2 | stem_cell_transplant: 9, gene_therapy: 9, Unknown: 2 | Not_applicable: 19           |
 
 Sessions per subject: median (range).

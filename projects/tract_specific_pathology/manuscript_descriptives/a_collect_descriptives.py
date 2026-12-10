@@ -35,6 +35,7 @@ REPORT_PATH = SCRIPT_PATH.with_name(f"{SCRIPT_PATH.stem}_report.md")
 SESSION_KEYS = [Cols.SUBJECT_ID, Cols.SESSION_ID]
 
 AGE = "AgeAtMRI"
+TIME_SINCE_DIAGNOSIS = "TimeSinceDiagnosis"
 
 SUBJECT_LEVEL_COLS = [
     Cols.SEX,
@@ -44,8 +45,10 @@ SUBJECT_LEVEL_COLS = [
 
 SESSION_LEVEL_COLS = [
     AGE,
+    TIME_SINCE_DIAGNOSIS,
     Cols.MLD_MRI_SCORE,
     Cols.GMFC,
+    Cols.EPILEPSY,
 ]
 
 # Internal therapy labels and their human-readable equivalents.
@@ -105,6 +108,16 @@ def add_age_at_mri(df: pd.DataFrame) -> pd.DataFrame:
     )
 
     df[AGE] = (date_mri - dob).dt.days / 365.25
+
+    # Diagnosis is recorded as a calendar year only.
+    df[TIME_SINCE_DIAGNOSIS] = float("nan")
+    is_patient = df[Cols.GROUP] == "patient"
+    diagnosis_year = pd.to_numeric(
+        df.loc[is_patient, Cols.DATE_DIAGNOSIS], errors="raise"
+    )
+    df.loc[is_patient, TIME_SINCE_DIAGNOSIS] = (
+        date_mri.loc[is_patient].dt.year - diagnosis_year
+    )
 
     if (df[AGE] < 0).any():
         raise ValueError("Negative age at MRI detected.")
@@ -265,6 +278,13 @@ if included_keys != registered_master_keys:
         f"Only in master: {registered_master_keys - included_keys}"
     )
 
+# Convert session-level epilepsy status to numeric values.
+# Unknown status is treated as no documented diagnosis.
+for df in [included_df, excluded_df]:
+    df[Cols.EPILEPSY] = pd.to_numeric(
+        df[Cols.EPILEPSY].replace(UNKNOWN, 0), errors="raise"
+    )
+
 # Verify consistency of subject-level information across all patient sessions,
 # including patients who contribute to both samples.
 get_subject_data(pd.concat([included_df, excluded_df], ignore_index=True))
@@ -356,6 +376,16 @@ def describe_sample(
             "Session-level characteristics": "",
             "Age at MRI (years), median (IQR)": format_median_iqr(df[AGE]),
             "Age at MRI (years), range": format_range(df[AGE]),
+            "Time since MLD diagnosis (years), median (IQR)": (
+                NOT_APPLICABLE
+                if is_control
+                else format_median_iqr(df[TIME_SINCE_DIAGNOSIS])
+            ),
+            "Time since MLD diagnosis (years), range": (
+                NOT_APPLICABLE
+                if is_control
+                else format_range(df[TIME_SINCE_DIAGNOSIS], decimals=0)
+            ),
             "MLD MRI score, median (IQR)": (
                 NOT_APPLICABLE
                 if is_control
@@ -365,6 +395,11 @@ def describe_sample(
                 NOT_APPLICABLE
                 if is_control
                 else format_range(df[Cols.MLD_MRI_SCORE], decimals=0)
+            ),
+            "Documented epilepsy diagnosis, n (%)": (
+                NOT_APPLICABLE
+                if is_control
+                else format_count_pct(df[Cols.EPILEPSY].eq(1).sum(), n_sessions)
             ),
             "GMFC-MLD, median (IQR)": (
                 NOT_APPLICABLE if is_control else format_median_iqr(df[Cols.GMFC])
@@ -556,6 +591,11 @@ report_lines = [
     "succeeded for some but not all of their sessions.",
     "- Percentages use the total number of participants or sessions "
     "as the denominator, including those with missing values.",
+    "- Time since MLD diagnosis was calculated as MRI calendar year "
+    "minus diagnosis calendar year because exact diagnosis dates were unavailable.",
+    "- Epilepsy diagnosis is reported per MRI session, "
+    "with positive diagnosis defined as a value of 1. Unknown status "
+    "is treated as no documented diagnosis (0).",
     "- GMFC-MLD: Gross Motor Function Classification in "
     "metachromatic leukodystrophy.",
     "",

@@ -9,7 +9,7 @@
 | MRI sessions, n | 52 | 14 | 19 |
 | Sessions per participant, median (range) | 1.0 (1–5) | 1.0 (1–2) | 1.0 (1–1) |
 | **Subject-level characteristics** |  |  |  |
-| Sex (female/male), % | 32.1 / 25.0 | 30.0 / 70.0 | 52.6 / 47.4 |
+| Sex (female/male), % | 46.4 / 53.6 | 30.0 / 70.0 | 52.6 / 47.4 |
 | MLD form (late-infantile/juvenile), % | 28.6 / 71.4 | 50.0 / 50.0 | Not_applicable |
 | **Therapy, n (%)** |  |  |  |
 | No therapy | 8 (28.6%) | 7 (70.0%) | Not_applicable |
@@ -20,8 +20,11 @@
 | **Session-level characteristics** |  |  |  |
 | Age at MRI (years), median (IQR) | 10.7 (3.0–15.7) | 9.1 (5.8–16.8) | 15.5 (12.3–18.7) |
 | Age at MRI (years), range | 0.8–37.1 | 2.6–32.4 | 9.6–40.2 |
+| Time since MLD diagnosis (years), median (IQR) | 1.5 (1.0–3.2) | 3.0 (1.2–6.5) | Not_applicable |
+| Time since MLD diagnosis (years), range | 0–16 | 0–16 | Not_applicable |
 | MLD MRI score, median (IQR) | 16.0 (1.5–23.2) | 24.5 (19.8–27.0) | Not_applicable |
 | MLD MRI score, range | 0–29 | 10–30 | Not_applicable |
+| Documented epilepsy diagnosis, n (%) | 7 (13.5%) | 3 (21.4%) | Not_applicable |
 | GMFC-MLD, median (IQR) | 1.0 (0.0–1.2) | 3.0 (2.0–4.8) | Not_applicable |
 | **GMFC-MLD distribution, n (%)** |  |  |  |
 | Level 0 | 24 (46.2%) | 0 (0.0%) | Not_applicable |
@@ -40,6 +43,8 @@
 - Session-level characteristics refer to individual MRI examinations.
 - Patients may contribute to both MLD samples if registration succeeded for some but not all of their sessions.
 - Percentages use the total number of participants or sessions as the denominator, including those with missing values.
+- Time since MLD diagnosis was calculated as MRI calendar year minus diagnosis calendar year because exact diagnosis dates were unavailable.
+- Epilepsy diagnosis is reported per MRI session, with positive diagnosis defined as a value of 1. Unknown status is treated as no documented diagnosis (0).
 - GMFC-MLD: Gross Motor Function Classification in metachromatic leukodystrophy.
 
 ## Registration-related exclusions
@@ -66,5 +71,7 @@ Counts and percentages of missing observations within each sample.
 | TherapyType | 0 (0.0%) | 0 (0.0%) | Not_applicable |
 | Session-level variables |  |  |  |
 | AgeAtMRI | 0 (0.0%) | 0 (0.0%) | 0 (0.0%) |
+| TimeSinceDiagnosis | 0 (0.0%) | 0 (0.0%) | Not_applicable |
 | MLDMRIScore | 0 (0.0%) | 0 (0.0%) | Not_applicable |
 | GMFC | 0 (0.0%) | 0 (0.0%) | Not_applicable |
+| Epilepsy | 0 (0.0%) | 0 (0.0%) | Not_applicable |

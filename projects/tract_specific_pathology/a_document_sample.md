@@ -11,7 +11,7 @@ Sample: all controls and patient sessions with successful FOD registration.
 | MLD MRI score        | 16.0 [1.5–23.2]; (0.0–29.0)                                   | –                            |
 | GMFC                 | 1.0 [0.0–1.2]; (0.0–6.0)                                      | 0.0 [0.0–0.0]; (0.0–0.0)     |
 | MLD form             | juvenile: 20, late_infantile: 8                               | Not_applicable: 19           |
-| Sex                  | Unknown: 12, Female: 9, Male: 7                               | Female: 10, Male: 9          |
+| Sex                  | Male: 15, Female: 13                                          | Female: 10, Male: 9          |
 | Therapy type         | stem_cell_transplant: 9, gene_therapy: 9, None: 8, Unknown: 2 | Not_applicable: 19           |
 
 Sessions per subject: median (range).
