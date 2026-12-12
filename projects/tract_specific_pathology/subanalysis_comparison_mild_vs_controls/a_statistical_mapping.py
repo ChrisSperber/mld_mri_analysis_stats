@@ -95,7 +95,7 @@ SUBJECT = Cols.SUBJECT_ID
 # criterion. If both cutoffs are specified, both criteria must be fulfilled
 # for a session to be classified as mild. All other patient sessions are
 # excluded. At least one cutoff must be specified.
-GMFC_CUTOFF = 1
+GMFC_CUTOFF = 0
 MLD_MRI_SCORE_CUTOFF = None
 
 # MRI markers
