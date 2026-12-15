@@ -7,6 +7,8 @@ b_extract_tract_measures.csv
 a_statistical_mapping_sample.csv
 a_statistical_mapping_age_gt2_sample.csv
 a_collect_descriptives_excluded.csv
+b_extract_segmentation_measures.csv
+b_extract_segmentation_measures_report.txt
 
 # Custom settings
 .vscode/*
