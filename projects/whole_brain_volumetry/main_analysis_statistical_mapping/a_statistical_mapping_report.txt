@@ -1,0 +1,74 @@
+SEGMENTATION-BASED STATISTICAL MAPPING
+======================================
+
+Sample reference: /home/chris/projects/mld_mri_analysis_stats/projects/whole_brain_volumetry/a_document_sample_reference.csv
+Imaging features: /home/chris/projects/mld_mri_analysis_stats/projects/whole_brain_volumetry/b_extract_segmentation_measures.csv
+
+Group: patient
+Subjects: 36
+Sessions: 66
+Regions: 202
+Model comparisons: 589
+Age centre (years): 10.876776
+
+Null: GMFC ~ Age_centered + Age_squared + (1 | SubjectID)
+Full: GMFC ~ Age_centered + Age_squared + Marker + (1 | SubjectID)
+Markers: Volume_rel, FA, FOD_integral, qT1
+Bootstrap iterations: 1000
+CI level: 0.95
+Random seed: 9001
+Alpha: 0.05
+Holm correction within each marker, non-global level and tissue class.
+Global tests uncorrected; failed tests retained in correction family.
+
+SUMMARY BY MARKER, LEVEL AND TISSUE
+      Marker         Level Tissue  Planned  Successful  Median delta R2  Maximum delta R2  Significant raw  Significant final
+  Volume_rel           ROI     WM       88          88         0.046723          0.313858               43                  9
+          FA           ROI     WM       88          88         0.193129          0.526215               74                 50
+FOD_integral           ROI     WM       88          88         0.209212          0.708706               80                 67
+         qT1           ROI     WM       88          88         0.102070          0.427395               84                 39
+  Volume_rel           ROI    CSF        7           7         0.263610          0.376081                7                  7
+  Volume_rel           ROI     GM       86          86         0.043387          0.454650               37                 16
+         qT1           ROI     GM       86          86         0.050590          0.434473               55                 17
+  Volume_rel           ROI  Mixed        1           1         0.040921          0.040921                0                  0
+  Volume_rel        Global     WM        2           2         0.156290          0.158612                2                  2
+          FA        Global     WM        2           2         0.288285          0.295545                2                  2
+FOD_integral        Global     WM        2           2         0.337479          0.349082                2                  2
+         qT1        Global     WM        2           2         0.161787          0.167153                2                  2
+  Volume_rel Metastructure    CSF        1           1         0.351309          0.351309                1                  1
+  Volume_rel Metastructure     GM        8           8         0.176385          0.386499                7                  5
+         qT1 Metastructure     GM        8           8         0.088667          0.241567                6                  6
+  Volume_rel Metastructure     WM        7           7         0.109676          0.199868                5                  4
+          FA Metastructure     WM        7           7         0.290356          0.418958                7                  7
+FOD_integral Metastructure     WM        7           7         0.305091          0.387161                7                  7
+         qT1 Metastructure     WM        7           7         0.157003          0.243609                7                  7
+  Volume_rel        Global     GM        2           2         0.361322          0.398659                2                  2
+         qT1        Global     GM        2           2         0.082149          0.101627                2                  2
+
+Significant final uses Holm-corrected p-values for non-global tests and raw p-values for global tests.
+
+INDIVIDUAL GLOBAL RESULTS (UNCORRECTED)
+      Marker Tissue      Region  n_subjects  n_sessions  r2_delta  r2_delta_ci_low  r2_delta_ci_high   lrt_pvalue status
+  Volume_rel     WM    Total_WM          36          66  0.158612         0.035846          0.276023 2.838435e-05     ok
+          FA     WM    Total_WM          36          66  0.281024         0.047410          0.514775 5.691070e-05     ok
+FOD_integral     WM    Total_WM          36          66  0.325875         0.150494          0.487977 3.523123e-07     ok
+         qT1     WM    Total_WM          36          66  0.167153         0.037937          0.473245 1.606835e-04     ok
+  Volume_rel     GM Cortical_GM          36          66  0.323984         0.064139          0.620282 4.600816e-05     ok
+         qT1     GM Cortical_GM          36          66  0.062671        -0.001368          0.392572 1.246859e-02     ok
+  Volume_rel     GM    Total_GM          36          66  0.398659         0.102671          0.662809 1.955710e-06     ok
+         qT1     GM    Total_GM          36          66  0.101627         0.001842          0.433405 2.036185e-03     ok
+  Volume_rel     WM Cerebral_WM          36          66  0.153968         0.022121          0.266467 9.762412e-05     ok
+          FA     WM Cerebral_WM          36          66  0.295545         0.066573          0.522597 3.202190e-05     ok
+FOD_integral     WM Cerebral_WM          36          66  0.349082         0.173879          0.503264 9.538844e-08     ok
+         qT1     WM Cerebral_WM          36          66  0.156421         0.034101          0.451490 2.596865e-04     ok
+
+MISSING OBSERVATIONS AND FIT/BOOTSTRAP ISSUES
+                       Region       Marker         Level Tissue  n_subjects  n_sessions  n_sessions_excluded  n_bootstrap_valid  n_bootstrap status error
+                 Left-Caudate   Volume_rel           ROI     GM          36          66                    0                999         1000     ok
+                Right-Caudate   Volume_rel           ROI     GM          36          66                    0                999         1000     ok
+       ctx-lh-parsopercularis          qT1           ROI     GM          36          66                    0                999         1000     ok
+             Left-Pallidum_WM   Volume_rel           ROI     WM          36          66                    0                999         1000     ok
+ctx-rh-caudalmiddlefrontal_WM           FA           ROI     WM          35          65                    1                999         1000     ok
+ctx-rh-caudalmiddlefrontal_WM FOD_integral           ROI     WM          35          65                    1                999         1000     ok
+ctx-rh-caudalmiddlefrontal_WM          qT1           ROI     WM          35          65                    1                999         1000     ok
+                 Cingulate_GM          qT1 Metastructure     GM          36          66                    0                999         1000     ok
