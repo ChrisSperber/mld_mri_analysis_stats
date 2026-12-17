@@ -15,7 +15,9 @@ The repository code requires the data master directory "mld_data_master_2026". T
 | └──`snapshot/`                            | Non-confidential documentation of included datasets             |
 | `projects/`                               | Statistical analysis code and documentation for individual sub- |
 |                                           |   projects                                                      |
+| └──`ai_segmentation_predictors/`          | Project on AI-derived segmentation and tract imaging markers    |
 | └──`tract_specific_pathology/`            | Project on tract-wise diffusion abnormalities                   |
+| └──`whole_brain_volumetry/`               | Project on brain atrophy and segmentation-based ROI analyses    |
 | `scripts/`                                | Main processing and analysis scripts (Python + Bash)            |
 | └──`anatomical_segmentation/`             | T1 segmentation via synthseg and analysis; also generates T1    |
 |                                           |   brain masks and derives the T1-to-FA rigid registration       |
