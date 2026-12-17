@@ -23,19 +23,20 @@ Incremental Nakagawa-style marginal R² is the primary effect size. Negative
 values are retained. Percentile confidence intervals are obtained by resampling
 subjects with replacement, retaining all sessions of each sampled subject.
 A likelihood-ratio test compares the nested models. Holm correction is applied
-separately for each marker and anatomical level (ROI or Metastructure), not
-across modalities or levels. Global measures are tested individually without
-correction. Failed comparisons count towards their planned correction family.
-GMFC is treated as continuous, consistent with the tract-specific analysis.
+separately for each marker, anatomical level (ROI or Metastructure), and
+tissue class (GM, WM, CSF or Mixed), not across these families. Global measures
+are tested individually without correction. Failed comparisons count towards
+their planned correction family. GMFC is treated as continuous.
 
 WARNING: Bootstrapping across all regions may take many hours.
 
 Outputs
 -------
-- a_statistical_mapping_main.csv: anatomical metadata, sample sizes, model
+- a_statistical_mapping.csv: anatomical metadata, sample sizes, model
   statistics, delta R², bootstrap confidence intervals and corrected p-values.
-- a_statistical_mapping_main_report.txt: analysis settings, sample summary,
-  correction families, missing observations and model/ bootstrap failures.
+- a_statistical_mapping_report.txt: analysis settings, sample summary,
+  correction families by tissue, individual global results, missing observations
+  and model/bootstrap failures.
 """
 
 # %%
@@ -77,7 +78,7 @@ MARKER_TISSUES = {
 }
 LEVELS = ["ROI", "Metastructure", "Global"]
 
-N_BOOTSTRAP = 1000  # Set to 0 for an initial run without confidence intervals.
+N_BOOTSTRAP = 1000  # Set to 0 for a run without confidence intervals.
 CI_LEVEL = 0.95
 RANDOM_STATE = RNG_SEED
 ALPHA = 0.05
@@ -147,11 +148,13 @@ def fit_comparison(region_data: pd.DataFrame, marker: str) -> dict:
 
 
 def correct_pvalues(results: pd.DataFrame) -> pd.DataFrame:
-    """Correct within marker-level families, retaining failed tests in family size."""
+    """Correct within marker-level-tissue families, retaining failed tests in family size."""
     results = results.copy()
     results["lrt_pvalue_corrected"] = np.nan
     results["n_comparisons"] = 1
-    for (_, level), group in results.groupby(["Marker", "Level"], sort=False):
+    for (_, level, _), group in results.groupby(
+        ["Marker", "Level", "Tissue"], sort=False
+    ):
         pvalues = group["lrt_pvalue"].astype(float)
         valid = np.isfinite(pvalues)
         if level == "Global":
@@ -252,17 +255,20 @@ results_df.to_csv(OUTPUT_PATH, sep=";", index=False, na_rep=NOT_AVAILABLE)
 # =============================================================================
 
 summary = []
-for (marker, level), group in results_df.groupby(["Marker", "Level"], sort=False):
+for (marker, level, tissue), group in results_df.groupby(
+    ["Marker", "Level", "Tissue"], sort=False
+):
     summary.append(
         {
             "Marker": marker,
             "Level": level,
+            "Tissue": tissue,
             "Planned": len(group),
             "Successful": (group["status"] == "ok").sum(),
             "Median delta R2": group["r2_delta"].median(),
             "Maximum delta R2": group["r2_delta"].max(),
             "Significant raw": (group["lrt_pvalue"] < ALPHA).sum(),
-            "Significant corrected": (group["lrt_pvalue_corrected"] < ALPHA).sum(),
+            "Significant final": (group["lrt_pvalue_corrected"] < ALPHA).sum(),
         }
     )
 
@@ -273,6 +279,8 @@ issues = results_df.loc[
     [
         "Region",
         "Marker",
+        "Level",
+        "Tissue",
         "n_subjects",
         "n_sessions",
         "n_sessions_excluded",
@@ -301,12 +309,36 @@ with REPORT_PATH.open("w", encoding="utf-8") as file:
     file.write(f"Markers: {', '.join(MARKERS)}\n")
     file.write(f"Bootstrap iterations: {N_BOOTSTRAP}\nCI level: {CI_LEVEL}\n")
     file.write(f"Random seed: {RANDOM_STATE}\nAlpha: {ALPHA}\n")
-    file.write("Holm correction within each marker and non-global level.\n")
+    file.write(
+        "Holm correction within each marker, non-global level and tissue class.\n"
+    )
     file.write(
         "Global tests uncorrected; failed tests retained in correction family.\n\n"
     )
-    file.write("SUMMARY BY MARKER AND LEVEL\n")
+    file.write("SUMMARY BY MARKER, LEVEL AND TISSUE\n")
     file.write(pd.DataFrame(summary).to_string(index=False) + "\n\n")
+    file.write(
+        "Significant final uses Holm-corrected p-values for non-global tests "
+        "and raw p-values for global tests.\n\n"
+    )
+    file.write("INDIVIDUAL GLOBAL RESULTS (UNCORRECTED)\n")
+    global_results = results_df.loc[results_df["Level"] == "Global"]
+    global_columns = [
+        "Marker",
+        "Tissue",
+        "Region",
+        "n_subjects",
+        "n_sessions",
+        "r2_delta",
+        "lrt_pvalue",
+        "status",
+    ]
+    # Include the confidence interval columns using the existing result schema.
+    ci_columns = [
+        column for column in results_df.columns if column.startswith("r2_delta_ci")
+    ]
+    global_columns[6:6] = ci_columns
+    file.write(global_results[global_columns].to_string(index=False) + "\n\n")
     file.write("MISSING OBSERVATIONS AND FIT/BOOTSTRAP ISSUES\n")
     file.write("None\n" if issues.empty else issues.to_string(index=False) + "\n")
 
