@@ -1,0 +1,68 @@
+SEGMENTATION-BASED STATISTICAL MAPPING: VISUALISATION
+Input: /home/chris/projects/mld_mri_analysis_stats/projects/whole_brain_volumetry/main_analysis_statistical_mapping/a_statistical_mapping.csv
+Reference segmentation: /home/chris/projects/temp_images/ch2_pipeline_demo/ch2_synthseg_labels.nii.gz
+WM subparcellation: /home/chris/projects/temp_images/ch2_pipeline_demo/ch2_wm_subparcellation.nii.gz
+Significance threshold: Holm-corrected p < 0.05
+Original cerebral WM ROIs (2, 41) omitted from all overlays, regardless of significance.
+Cerebellar WM mapped from SynthSeg; cerebral WM subregions from geodesic parcellation.
+No p-values recalculated. Effect sizes are not signed by beta.
+
+b_results_roi_Volume_rel_GM.nii.gz
+Tested ROIs: 86
+Significant ROIs: 16
+Mapped ROIs: 16
+Mapped delta R2 range: 0.114379 to 0.454650
+
+b_results_roi_Volume_rel_WM.nii.gz
+Tested ROIs: 88
+Significant ROIs: 9
+Omitted overlapping ROI: Left-Cerebral-White-Matter (ID 2)
+Omitted overlapping ROI: Right-Cerebral-White-Matter (ID 41)
+Mapped ROIs: 7
+Mapped delta R2 range: 0.104263 to 0.313858
+
+b_results_roi_Volume_rel_CSF.nii.gz
+Tested ROIs: 7
+Significant ROIs: 7
+Mapped ROIs: 7
+Mapped delta R2 range: 0.062138 to 0.376081
+
+b_results_roi_Volume_rel_Mixed.nii.gz
+Tested ROIs: 1
+Significant ROIs: 0
+Mapped ROIs: 0
+Empty overlay: no significant mappable ROIs.
+
+b_results_roi_FA_WM.nii.gz
+Tested ROIs: 88
+Significant ROIs: 50
+Omitted overlapping ROI: Left-Cerebral-White-Matter (ID 2)
+Omitted overlapping ROI: Right-Cerebral-White-Matter (ID 41)
+Mapped ROIs: 48
+Mapped delta R2 range: 0.050263 to 0.526215
+
+b_results_roi_FOD_integral_WM.nii.gz
+Tested ROIs: 88
+Significant ROIs: 67
+Omitted overlapping ROI: Left-Cerebral-White-Matter (ID 2)
+Omitted overlapping ROI: Right-Cerebral-White-Matter (ID 41)
+Mapped ROIs: 65
+Mapped delta R2 range: 0.117818 to 0.708706
+
+b_results_roi_qT1_GM.nii.gz
+Tested ROIs: 86
+Significant ROIs: 17
+Mapped ROIs: 17
+Mapped delta R2 range: 0.064998 to 0.434473
+
+b_results_roi_qT1_WM.nii.gz
+Tested ROIs: 88
+Significant ROIs: 39
+Omitted overlapping ROI: Left-Cerebral-White-Matter (ID 2)
+Omitted overlapping ROI: Right-Cerebral-White-Matter (ID 41)
+Mapped ROIs: 37
+Mapped delta R2 range: 0.078835 to 0.427395
+
+b_results_global.md: 12 results
+
+b_results_metastructures.md: 45 results
