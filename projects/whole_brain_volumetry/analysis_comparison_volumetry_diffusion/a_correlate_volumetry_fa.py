@@ -6,13 +6,19 @@ tau-b on residuals of quadratic age regressions. Compare mean absolute
 correlations using subject-level bootstrapping with repeated age
 adjustment and Holm correction across the three contrasts.
 
+Metastructure correlations are calculated separately from the directly
+extracted aggregate measures and are used for visualisation only.
+
 Outputs
 -------
-- correlation_heatmap.png: Signed age-adjusted correlation matrix.
-- correlation_distributions.png: Absolute correlations, boxplots, means
+- a_correlation_heatmap.png: Regional correlation matrix without ROI labels.
+- a_correlation_heatmap_metastructures.png: Labelled correlation matrix of
+  bilateral metastructure measures (descriptive).
+- a_correlation_distributions.png: Absolute correlations, boxplots, means
   and bootstrap confidence intervals.
-- correlation_matrix.csv: Full signed correlation matrix.
-- correlation_report.txt: Sample, methods, block means, contrasts,
+- a_correlation_matrix.csv: Full signed regional matrix, ordered anatomically.
+- a_correlation_matrix_metastructures.csv: Full signed metastructure matrix.
+- a_correlation_report.txt: Sample, methods, block means, contrasts,
   confidence intervals, p-values and variable-wise data availability.
 """
 
@@ -166,6 +172,13 @@ volume = df.loc[is_volume].pivot(
 )
 fa = df.loc[is_subparcel].pivot(index=SESSION_KEYS, columns="Region", values="FA")
 
+# Keep anatomical metadata for ordering the regional presentation.
+structure = (
+    df[["Region", "Structure"]].drop_duplicates().set_index("Region")["Structure"]
+)
+groups = (
+    structure.reindex(volume.columns).tolist() + structure.reindex(fa.columns).tolist()
+)
 volume.columns = ["Volume: " + name for name in volume.columns]
 fa.columns = ["FA: " + name.removesuffix("_WM") for name in fa.columns]
 
@@ -206,8 +219,40 @@ if any(len(i) == 0 for i, _ in indices):
 observed_means = block_means(matrix, indices)
 observed_contrasts = contrasts(observed_means)
 
-matrix_df = pd.DataFrame(matrix, index=names, columns=names)
-matrix_df.to_csv(OUTPUT_DIR / "correlation_matrix.csv", sep=";", na_rep=NOT_AVAILABLE)
+# Reorder the presentation only; leave the regional analysis untouched.
+order = sorted(range(n_volume), key=lambda i: (groups[i], names[i]))
+order += sorted(range(n_volume, len(names)), key=lambda i: (groups[i], names[i]))
+boundaries = [
+    i
+    for i in range(1, len(order))
+    if groups[order[i]] != groups[order[i - 1]] and i != n_volume
+]
+matrix_df = pd.DataFrame(matrix, index=names, columns=names).iloc[order, order]
+matrix_df.to_csv(OUTPUT_DIR / "a_correlation_matrix.csv", sep=";", na_rep=NOT_AVAILABLE)
+
+# Descriptive metastructure matrix from directly extracted pooled measures.
+is_meta = df["Level"] == "Metastructure"
+is_brainstem = is_roi & (df["Structure"] == "Brainstem")
+is_meta_volume = (is_meta & ~is_wm) | is_brainstem | (df["Region"] == "Total_WM")
+is_meta_fa = is_meta & is_wm
+
+meta_volume = df.loc[is_meta_volume].pivot(
+    index=SESSION_KEYS, columns="Region", values="Volume_rel"
+)
+meta_fa = df.loc[is_meta_fa].pivot(index=SESSION_KEYS, columns="Region", values="FA")
+meta_volume.columns = ["Volume: " + name for name in meta_volume.columns]
+meta_fa.columns = ["FA: " + name for name in meta_fa.columns]
+meta_data = pd.concat([meta_volume, meta_fa], axis=1).reindex(data.index)
+meta_residuals = residualise(meta_data.to_numpy(dtype=float), age)
+meta_matrix = kendall_matrix(meta_residuals)
+meta_matrix_df = pd.DataFrame(
+    meta_matrix, index=meta_data.columns, columns=meta_data.columns
+)
+meta_matrix_df.to_csv(
+    OUTPUT_DIR / "a_correlation_matrix_metastructures.csv",
+    sep=";",
+    na_rep=NOT_AVAILABLE,
+)
 
 pair_data = pd.concat(
     [
@@ -287,10 +332,48 @@ if n_valid:
 
 sns.set_theme(style="white", context="paper")
 
-# Figure A: signed age-adjusted correlations.
-labels = names
-fig, ax = plt.subplots(figsize=(max(12, len(names) * 0.17), max(10, len(names) * 0.17)))
-sns.heatmap(
+# Figure A: labelled metastructure matrix for the main manuscript.
+meta_labels = [
+    name.replace("_", " ")
+    .replace("Ventricle CSF CSF", "Ventricular CSF")
+    .replace("GM GM", "GM")
+    for name in meta_data.columns
+]
+side = max(8, len(meta_labels) * 0.4)
+fig, ax = plt.subplots(figsize=(side + 2, side))
+heatmap = sns.heatmap(
+    meta_matrix_df,
+    mask=np.eye(len(meta_labels), dtype=bool),
+    cmap="RdBu_r",
+    vmin=-1,
+    vmax=1,
+    center=0,
+    square=True,
+    xticklabels=meta_labels,
+    yticklabels=meta_labels,
+    cbar_kws={"label": "Kendall τ", "ticks": [-1, -0.5, 0, 0.5, 1], "shrink": 0.85},
+    ax=ax,
+)
+ax.axhline(meta_volume.shape[1], color="black", linewidth=1.5)
+ax.axvline(meta_volume.shape[1], color="black", linewidth=1.5)
+ax.tick_params(axis="both", labelsize=11, length=0)
+ax.set_xticklabels(ax.get_xticklabels(), rotation=90)
+ax.set_yticklabels(ax.get_yticklabels(), rotation=0)
+colorbar = heatmap.collections[0].colorbar
+if colorbar is not None:
+    colorbar.ax.tick_params(labelsize=12)
+    colorbar.set_label("Kendall τ", fontsize=12)
+fig.tight_layout()
+fig.savefig(
+    OUTPUT_DIR / "a_correlation_heatmap_metastructures.png",
+    dpi=DPI,
+    bbox_inches="tight",
+)
+plt.close(fig)
+
+# Supplementary regional matrix: no ROI labels, anatomically grouped.
+fig, ax = plt.subplots(figsize=(8, 8))
+heatmap = sns.heatmap(
     matrix_df,
     mask=np.eye(len(names), dtype=bool),
     cmap="RdBu_r",
@@ -298,19 +381,22 @@ sns.heatmap(
     vmax=1,
     center=0,
     square=True,
-    xticklabels=labels,
-    yticklabels=labels,
-    cbar_kws={"label": "Kendall tau"},
+    xticklabels=False,
+    yticklabels=False,
+    cbar_kws={"label": "Kendall τ", "ticks": [-1, -0.5, 0, 0.5, 1], "shrink": 0.85},
     ax=ax,
 )
-ax.axhline(n_volume, color="black", linewidth=1)
-ax.axvline(n_volume, color="black", linewidth=1)
-ax.tick_params(axis="both", labelsize=6, length=0)
-ax.set_xticklabels(ax.get_xticklabels(), rotation=90)
-ax.set_yticklabels(ax.get_yticklabels(), rotation=0)
-ax.set_title("Age-adjusted correlations: volumes and regional FA")
+for boundary in boundaries:
+    ax.axhline(boundary, color="0.35", linewidth=0.5, alpha=0.5)
+    ax.axvline(boundary, color="0.35", linewidth=0.5, alpha=0.5)
+ax.axhline(n_volume, color="black", linewidth=1.5)
+ax.axvline(n_volume, color="black", linewidth=1.5)
+colorbar = heatmap.collections[0].colorbar
+if colorbar is not None:
+    colorbar.ax.tick_params(labelsize=12)
+    colorbar.set_label("Kendall τ", fontsize=12)
 fig.tight_layout()
-fig.savefig(OUTPUT_DIR / "correlation_heatmap.png", dpi=DPI, bbox_inches="tight")
+fig.savefig(OUTPUT_DIR / "a_correlation_heatmap.png", dpi=DPI, bbox_inches="tight")
 plt.close(fig)
 
 # Figure B: descriptive distributions, with mean absolute tau and bootstrap CIs.
@@ -355,7 +441,9 @@ ax.set(xlabel="", ylabel="Absolute Kendall tau", ylim=(-0.03, 1.03))
 ax.legend(frameon=False)
 sns.despine()
 fig.tight_layout()
-fig.savefig(OUTPUT_DIR / "correlation_distributions.png", dpi=DPI, bbox_inches="tight")
+fig.savefig(
+    OUTPUT_DIR / "a_correlation_distributions.png", dpi=DPI, bbox_inches="tight"
+)
 plt.close(fig)
 
 # %%
@@ -363,11 +451,18 @@ plt.close(fig)
 # Analysis report
 # =============================================================================
 
-with (OUTPUT_DIR / "correlation_report.txt").open("w", encoding="utf-8") as file:
+with (OUTPUT_DIR / "a_correlation_report.txt").open("w", encoding="utf-8") as file:
     file.write("AGE-ADJUSTED VOLUME AND FA CORRELATIONS\n\n")
     file.write(f"Group: {GROUP}\n")
     file.write(f"Subjects: {len(unique_subjects)}\nSessions: {len(data)}\n")
-    file.write(f"Volume variables: {n_volume}\nFA variables: {n_fa}\n")
+    file.write(
+        f"Regional volume variables: {n_volume}\nRegional FA variables: {n_fa}\n"
+    )
+    file.write(f"Metastructure volume variables: {meta_volume.shape[1]}\n")
+    file.write(f"Metastructure FA variables: {meta_fa.shape[1]}\n")
+    file.write(
+        "Metastructure matrix is descriptive; all inference uses regional measures.\n"
+    )
     file.write(f"Bootstrap iterations: {N_BOOTSTRAP}\nValid iterations: {n_valid}\n")
     file.write(f"CI level: {CI_LEVEL}\nRandom seed: {RANDOM_STATE}\n\n")
     file.write("Age adjustment: OLS regression on centred age and its square.\n")
@@ -381,9 +476,11 @@ with (OUTPUT_DIR / "correlation_report.txt").open("w", encoding="utf-8") as file
     file.write(block_results.to_string(index=False) + "\n\n")
     file.write(contrast_results.to_string(index=False) + "\n\n")
     file.write("Variables and non-missing residual counts:\n")
-    file.write(
-        pd.Series(np.isfinite(residuals).sum(axis=0), index=names).to_string() + "\n"
-    )
+    counts = pd.Series(np.isfinite(residuals).sum(axis=0), index=names)
+    file.write(counts.reindex(matrix_df.index).to_string() + "\n\n")
+    file.write("Metastructures and non-missing residual counts:\n")
+    counts = pd.Series(np.isfinite(meta_residuals).sum(axis=0), index=meta_data.columns)
+    file.write(counts.to_string() + "\n")
 
 print(block_results.to_string(index=False))
 print(contrast_results.to_string(index=False))
