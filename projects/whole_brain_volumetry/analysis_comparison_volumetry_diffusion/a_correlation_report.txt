@@ -1,0 +1,234 @@
+AGE-ADJUSTED VOLUME AND FA CORRELATIONS
+
+Group: patient
+Subjects: 36
+Sessions: 66
+Regional volume variables: 95
+Regional FA variables: 84
+Metastructure volume variables: 11
+Metastructure FA variables: 7
+Metastructure matrix is descriptive; all inference uses regional measures.
+Bootstrap iterations: 5000
+Valid iterations: 5000
+CI level: 0.95
+Random seed: 9001
+
+Age adjustment: OLS regression on centred age and its square.
+Correlations: Kendall tau-b, pairwise-complete observations.
+All sessions retained; patients with more sessions contribute more.
+Bootstrap: resample subjects and refit age regressions.
+Two-sided centred-bootstrap p-values, Holm across three contrasts.
+Percentile confidence intervals are unadjusted.
+Undefined observed pairs excluded; bootstrap pair sets held fixed.
+Relative volumes share a denominator and are not independent.
+
+        Block  n_pairs  Mean_absolute_tau  CI_lower  CI_upper
+Volume–volume     4465           0.168874  0.165113  0.226561
+        FA–FA     3486           0.437584  0.346379  0.539615
+    Volume–FA     7980           0.218029  0.183792  0.276295
+
+                  Contrast  Difference  CI_lower  CI_upper  p_bootstrap   p_holm
+Volume–volume vs Volume–FA   -0.049154 -0.064853 -0.006289     0.009398 0.009398
+        FA–FA vs Volume–FA    0.219556  0.152027  0.274661     0.000200 0.000600
+    Volume–volume vs FA–FA   -0.268710 -0.331210 -0.166890     0.000200 0.000600
+
+Variables and non-missing residual counts:
+Volume: Brain-Stem                         66
+Volume: Left-Cerebellum-Cortex             66
+Volume: Right-Cerebellum-Cortex            66
+Volume: ctx-lh-caudalanteriorcingulate     66
+Volume: ctx-lh-isthmuscingulate            66
+Volume: ctx-lh-posteriorcingulate          66
+Volume: ctx-lh-rostralanteriorcingulate    66
+Volume: ctx-rh-caudalanteriorcingulate     66
+Volume: ctx-rh-isthmuscingulate            66
+Volume: ctx-rh-posteriorcingulate          66
+Volume: ctx-rh-rostralanteriorcingulate    66
+Volume: ctx-lh-caudalmiddlefrontal         66
+Volume: ctx-lh-frontalpole                 66
+Volume: ctx-lh-lateralorbitofrontal        66
+Volume: ctx-lh-medialorbitofrontal         66
+Volume: ctx-lh-paracentral                 66
+Volume: ctx-lh-parsopercularis             66
+Volume: ctx-lh-parsorbitalis               66
+Volume: ctx-lh-parstriangularis            66
+Volume: ctx-lh-precentral                  66
+Volume: ctx-lh-rostralmiddlefrontal        66
+Volume: ctx-lh-superiorfrontal             66
+Volume: ctx-rh-caudalmiddlefrontal         66
+Volume: ctx-rh-frontalpole                 66
+Volume: ctx-rh-lateralorbitofrontal        66
+Volume: ctx-rh-medialorbitofrontal         66
+Volume: ctx-rh-paracentral                 66
+Volume: ctx-rh-parsopercularis             66
+Volume: ctx-rh-parsorbitalis               66
+Volume: ctx-rh-parstriangularis            66
+Volume: ctx-rh-precentral                  66
+Volume: ctx-rh-rostralmiddlefrontal        66
+Volume: ctx-rh-superiorfrontal             66
+Volume: ctx-lh-insula                      66
+Volume: ctx-rh-insula                      66
+Volume: ctx-lh-cuneus                      66
+Volume: ctx-lh-lateraloccipital            66
+Volume: ctx-lh-lingual                     66
+Volume: ctx-lh-pericalcarine               66
+Volume: ctx-rh-cuneus                      66
+Volume: ctx-rh-lateraloccipital            66
+Volume: ctx-rh-lingual                     66
+Volume: ctx-rh-pericalcarine               66
+Volume: ctx-lh-inferiorparietal            66
+Volume: ctx-lh-postcentral                 66
+Volume: ctx-lh-precuneus                   66
+Volume: ctx-lh-superiorparietal            66
+Volume: ctx-lh-supramarginal               66
+Volume: ctx-rh-inferiorparietal            66
+Volume: ctx-rh-postcentral                 66
+Volume: ctx-rh-precuneus                   66
+Volume: ctx-rh-superiorparietal            66
+Volume: ctx-rh-supramarginal               66
+Volume: Left-Accumbens-area                66
+Volume: Left-Amygdala                      66
+Volume: Left-Caudate                       66
+Volume: Left-Hippocampus                   66
+Volume: Left-Pallidum                      66
+Volume: Left-Putamen                       66
+Volume: Left-Thalamus                      66
+Volume: Left-VentralDC                     66
+Volume: Right-Accumbens-area               66
+Volume: Right-Amygdala                     66
+Volume: Right-Caudate                      66
+Volume: Right-Hippocampus                  66
+Volume: Right-Pallidum                     66
+Volume: Right-Putamen                      66
+Volume: Right-Thalamus                     66
+Volume: Right-VentralDC                    66
+Volume: ctx-lh-bankssts                    66
+Volume: ctx-lh-entorhinal                  66
+Volume: ctx-lh-fusiform                    66
+Volume: ctx-lh-inferiortemporal            66
+Volume: ctx-lh-middletemporal              66
+Volume: ctx-lh-parahippocampal             66
+Volume: ctx-lh-superiortemporal            66
+Volume: ctx-lh-temporalpole                66
+Volume: ctx-lh-transversetemporal          66
+Volume: ctx-rh-bankssts                    66
+Volume: ctx-rh-entorhinal                  66
+Volume: ctx-rh-fusiform                    66
+Volume: ctx-rh-inferiortemporal            66
+Volume: ctx-rh-middletemporal              66
+Volume: ctx-rh-parahippocampal             66
+Volume: ctx-rh-superiortemporal            66
+Volume: ctx-rh-temporalpole                66
+Volume: ctx-rh-transversetemporal          66
+Volume: 3rd-Ventricle                      66
+Volume: 4th-Ventricle                      66
+Volume: CSF                                66
+Volume: Left-Inf-Lat-Vent                  66
+Volume: Left-Lateral-Ventricle             66
+Volume: Right-Inf-Lat-Vent                 66
+Volume: Right-Lateral-Ventricle            66
+Volume: Total_WM                           66
+FA: ctx-lh-caudalanteriorcingulate         66
+FA: ctx-lh-isthmuscingulate                66
+FA: ctx-lh-posteriorcingulate              66
+FA: ctx-lh-rostralanteriorcingulate        66
+FA: ctx-rh-caudalanteriorcingulate         66
+FA: ctx-rh-isthmuscingulate                66
+FA: ctx-rh-posteriorcingulate              66
+FA: ctx-rh-rostralanteriorcingulate        66
+FA: ctx-lh-caudalmiddlefrontal             66
+FA: ctx-lh-frontalpole                     66
+FA: ctx-lh-lateralorbitofrontal            66
+FA: ctx-lh-medialorbitofrontal             66
+FA: ctx-lh-paracentral                     66
+FA: ctx-lh-parsopercularis                 66
+FA: ctx-lh-parsorbitalis                   66
+FA: ctx-lh-parstriangularis                66
+FA: ctx-lh-precentral                      66
+FA: ctx-lh-rostralmiddlefrontal            66
+FA: ctx-lh-superiorfrontal                 66
+FA: ctx-rh-caudalmiddlefrontal             65
+FA: ctx-rh-frontalpole                     66
+FA: ctx-rh-lateralorbitofrontal            66
+FA: ctx-rh-medialorbitofrontal             66
+FA: ctx-rh-paracentral                     66
+FA: ctx-rh-parsopercularis                 66
+FA: ctx-rh-parsorbitalis                   66
+FA: ctx-rh-parstriangularis                66
+FA: ctx-rh-precentral                      66
+FA: ctx-rh-rostralmiddlefrontal            66
+FA: ctx-rh-superiorfrontal                 66
+FA: ctx-lh-insula                          66
+FA: ctx-rh-insula                          66
+FA: ctx-lh-cuneus                          66
+FA: ctx-lh-lateraloccipital                66
+FA: ctx-lh-lingual                         66
+FA: ctx-lh-pericalcarine                   66
+FA: ctx-rh-cuneus                          66
+FA: ctx-rh-lateraloccipital                66
+FA: ctx-rh-lingual                         66
+FA: ctx-rh-pericalcarine                   66
+FA: ctx-lh-inferiorparietal                66
+FA: ctx-lh-postcentral                     66
+FA: ctx-lh-precuneus                       66
+FA: ctx-lh-superiorparietal                66
+FA: ctx-lh-supramarginal                   66
+FA: ctx-rh-inferiorparietal                66
+FA: ctx-rh-postcentral                     66
+FA: ctx-rh-precuneus                       66
+FA: ctx-rh-superiorparietal                66
+FA: ctx-rh-supramarginal                   66
+FA: Left-Accumbens-area                    66
+FA: Left-Amygdala                          66
+FA: Left-Caudate                           66
+FA: Left-Hippocampus                       66
+FA: Left-Pallidum                          66
+FA: Left-Putamen                           66
+FA: Left-Thalamus                          66
+FA: Left-VentralDC                         66
+FA: Right-Accumbens-area                   66
+FA: Right-Amygdala                         66
+FA: Right-Caudate                          66
+FA: Right-Hippocampus                      66
+FA: Right-Pallidum                         66
+FA: Right-Putamen                          66
+FA: Right-Thalamus                         66
+FA: Right-VentralDC                        66
+FA: ctx-lh-bankssts                        66
+FA: ctx-lh-entorhinal                      66
+FA: ctx-lh-fusiform                        66
+FA: ctx-lh-inferiortemporal                66
+FA: ctx-lh-middletemporal                  66
+FA: ctx-lh-parahippocampal                 66
+FA: ctx-lh-superiortemporal                66
+FA: ctx-lh-temporalpole                    66
+FA: ctx-lh-transversetemporal              66
+FA: ctx-rh-bankssts                        66
+FA: ctx-rh-entorhinal                      66
+FA: ctx-rh-fusiform                        66
+FA: ctx-rh-inferiortemporal                66
+FA: ctx-rh-middletemporal                  66
+FA: ctx-rh-parahippocampal                 66
+FA: ctx-rh-superiortemporal                66
+FA: ctx-rh-temporalpole                    66
+FA: ctx-rh-transversetemporal              66
+
+Metastructures and non-missing residual counts:
+Volume: Brain-Stem                  66
+Volume: Cerebellum_GM               66
+Volume: Cingulate_GM                66
+Volume: Frontal_GM                  66
+Volume: Insula_GM                   66
+Volume: Occipital_GM                66
+Volume: Parietal_GM                 66
+Volume: Subcortical_Deep_Gray_GM    66
+Volume: Temporal_GM                 66
+Volume: Total_WM                    66
+Volume: Ventricle_CSF_CSF           66
+FA: Cingulate_WM                    66
+FA: Frontal_WM                      66
+FA: Insula_WM                       66
+FA: Occipital_WM                    66
+FA: Parietal_WM                     66
+FA: Subcortical_Deep_Gray_WM        66
+FA: Temporal_WM                     66

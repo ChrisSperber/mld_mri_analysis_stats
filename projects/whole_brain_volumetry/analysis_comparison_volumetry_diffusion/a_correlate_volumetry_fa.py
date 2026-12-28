@@ -430,7 +430,7 @@ ax.scatter(
     color="darkred",
     s=30,
     zorder=5,
-    label="Mean",
+    label="Mean (+95%-CI)",
 )
 if n_valid:
     # Plot percentile intervals directly: they need not contain the point estimate.

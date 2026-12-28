@@ -10,6 +10,9 @@ a_collect_descriptives_excluded.csv
 b_extract_segmentation_measures.csv
 b_extract_segmentation_measures_report.txt
 
+# large files
+**/analysis_comparison_volumetry_diffusion/a_correlation_matrix.csv
+
 # Custom settings
 .vscode/*
 !.vscode/settings.json
