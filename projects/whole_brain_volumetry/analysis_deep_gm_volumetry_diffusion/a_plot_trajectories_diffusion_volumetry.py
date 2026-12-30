@@ -20,7 +20,7 @@ lines indicate increasing GMFC scores; arrows indicate chronological direction.
 
 Output
 ------
-- a_volumetry_diffusion_trajectories.png: four-panel descriptive figure.
+- four-panel descriptive figure.
 """
 
 # %%
@@ -44,7 +44,7 @@ SCRIPT_PATH = Path(__file__).resolve()
 PROJECT_PATH = SCRIPT_PATH.parent.parent
 REFERENCE_PATH = PROJECT_PATH / "a_document_sample_reference.csv"
 FEATURES_PATH = PROJECT_PATH / "b_extract_segmentation_measures.csv"
-OUTPUT_PATH = SCRIPT_PATH.with_name("a_volumetry_diffusion_trajectories.png")
+OUTPUT_PATH = SCRIPT_PATH.with_suffix(".png")
 
 SESSION_KEYS = [Cols.SUBJECT_ID, Cols.SESSION_ID]
 GM_REGION = "Subcortical_Deep_Gray_GM"
