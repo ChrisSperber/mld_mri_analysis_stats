@@ -9,6 +9,8 @@ a_statistical_mapping_age_gt2_sample.csv
 a_collect_descriptives_excluded.csv
 b_extract_segmentation_measures.csv
 b_extract_segmentation_measures_report.txt
+a_extract_deep_gm_measures.csv
+a_extract_deep_gm_measures_report.txt
 
 # large files
 **/analysis_comparison_volumetry_diffusion/a_correlation_matrix.csv
